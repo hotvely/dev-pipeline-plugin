@@ -45,6 +45,17 @@ claude plugin marketplace add https://github.com/hotvely/dev-pipeline-plugin.git
 claude plugin install dev-pipeline
 ```
 
+#### 왜 항상 이 두 줄이 같이 필요한가요?
+
+- **1번째 줄**: "이 GitHub 주소를 마켓플레이스로 등록해줘"라는 뜻입니다. 이 순간 실제로 저 GitHub
+  저장소에 접속해서 어떤 플러그인이 있는지 읽어와, **내 컴퓨터에만** 그 정보를 저장합니다.
+- **2번째 줄**: 방금 내 컴퓨터에 저장된 그 정보를 보고 `dev-pipeline`이라는 이름의 플러그인을
+  실제로 내려받아 설치합니다.
+
+`claude plugin install dev-pipeline`만 딱 떼서 실행하면, **1번째 줄을 먼저 실행한 적 없는
+컴퓨터에서는 무조건 실패**합니다 (Claude Code가 전 세계 GitHub을 뒤져서 이름만으로 찾아주는
+기능은 없습니다). 그래서 두 줄을 순서대로, 항상 같이 실행해야 합니다.
+
 > `npx skills add`는 `skills/`만 인식하고 `commands/`·`.mcp.json`은 설치가 안 되므로 쓰지 않습니다.
 > 반드시 Claude Code 자체 플러그인 마켓플레이스로 배포합니다.
 
