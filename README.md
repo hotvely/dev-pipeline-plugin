@@ -167,3 +167,7 @@ keywords (e.g. "fix this" / "수정해줘") are also recognized regardless of la
 - **Third-party MCP is never forced**: there's no official Anthropic MCP for MySQL/MSSQL, so
   the plugin doesn't bundle a specific vendor — `/dev-pipeline-setup` only detects and
   suggests. Whether to install one is each project's own decision.
+- **Team token cost is a known blind spot**: in this harness, a named teammate's own token
+  usage isn't exposed to itself or to the lead. `team-pipeline` can't report an accurate $/token
+  figure for its own execution — judge and communicate its cost in terms of wall-clock time and
+  task scope instead. Confirmed by direct A/B testing (see project issue history).

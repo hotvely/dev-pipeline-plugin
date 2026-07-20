@@ -104,3 +104,11 @@ git branch --show-current
   if the user asks for a status update mid-way.
 - If a query other than a read (INSERT/UPDATE/DELETE/DDL) seems necessary during any DB-related
   work, never run it on your own judgment — always get explicit user confirmation first.
+- **Never spawn a placeholder/filler subagent just to "wait" for a teammate's response.**
+  Waiting for a `SendMessage` reply is synchronous by nature — just wait for it. Spawning an
+  extra agent for this reason wastes tokens (an idle one-turn subagent still costs the full
+  fixed overhead of starting a fresh context) and does no real work.
+- **Token cost of the team itself is not observable.** Named teammates don't expose their own
+  token usage to themselves or to the lead in this harness. Don't report a token/cost figure
+  for what "code-fixer"/"verifier" actually consumed — you don't have that number. Judge and
+  communicate cost in terms of wall-clock time and task scope instead.

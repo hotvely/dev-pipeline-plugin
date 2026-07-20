@@ -150,3 +150,6 @@ claude plugin install dev-pipeline
   컨벤션(alias 규칙 등)은 각 프로젝트의 `CLAUDE.md`에서 읽어와 반영한다.
 - **서드파티 MCP는 강제하지 않음**: MySQL/MSSQL용 MCP는 Anthropic 공식이 없어서, 플러그인에
   특정 벤더를 미리 넣지 않고 `/dev-pipeline-setup`에서 감지·안내만 한다. 설치 여부는 프로젝트가 결정.
+- **팀 토큰 비용은 구조적으로 확인 불가**: 이 harness에서는 이름을 가진 팀원의 토큰 사용량이
+  본인에게도, 리드에게도 노출되지 않는다. `team-pipeline`은 자기 실행의 정확한 토큰/비용 수치를
+  낼 수 없으니, 비용 판단·전달은 소요시간과 작업 규모 기준으로 한다. 실측 A/B 테스트로 확인됨.
