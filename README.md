@@ -41,7 +41,7 @@ claude plugin details dev-pipeline
 저장소를 GitHub에 올린 뒤엔, 다른 사람은 아래 두 줄이면 끝입니다.
 
 ```bash
-claude plugin marketplace add https://github.com/{username}/dev-pipeline-plugin.git
+claude plugin marketplace add https://github.com/hotvely/dev-pipeline-plugin.git
 claude plugin install dev-pipeline
 ```
 
