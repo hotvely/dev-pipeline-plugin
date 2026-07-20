@@ -119,9 +119,9 @@ Request received
   ▼
 Classify ── investigation-only ──▶ answer directly and stop (no team formed)
   │
-  ├─ lightweight (≤3 files, not core logic) ──▶ just confirm "proceed?"
+  ├─ lightweight (uniform change, no core logic/DB schema, any file count) ──▶ just confirm "proceed?"
   │
-  └─ full (4+ files, or core logic/DB schema) ──▶ write a design report
+  └─ full (non-uniform, or touches core logic/DB schema) ──▶ write a design report
                                                   │
                                             approval loop (3+ rejections → re-confirm requirements)
                                                   │
