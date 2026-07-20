@@ -2,12 +2,12 @@
 name: dev-pipeline
 description: >
   Orchestrates the full development pipeline: request classification → (depending on scope)
-  design-report approval → execution via team-pipeline → verification → final report.
-  Triggers when the user requests a source code change, feature implementation, or bug fix.
-  Does NOT trigger for pure investigation-only requests (no code-change intent, e.g. no words
-  like "fix"/"change"/"modify"/"add"/"remove"/"refactor" or their equivalent in whatever
-  language the user wrote in — e.g. "수정", "변경", "고쳐", "바꿔", "추가해", "삭제해", "리팩토링"
-  in Korean) — answer those directly instead.
+  either a lean direct fix or design-report approval → team-based execution → verification →
+  final report. Triggers when the user requests a source code change, feature implementation,
+  or bug fix. Does NOT trigger for pure investigation-only requests (no code-change intent,
+  e.g. no words like "fix"/"change"/"modify"/"add"/"remove"/"refactor" or their equivalent in
+  whatever language the user wrote in — e.g. "수정", "변경", "고쳐", "바꿔", "추가해", "삭제해",
+  "리팩토링" in Korean) — answer those directly instead.
 ---
 
 # dev-pipeline
@@ -15,6 +15,11 @@ description: >
 Always respond to the user in whichever language they are writing in — do not assume Korean
 or English. The step numbers/procedure below are internal instructions and stay in English
 regardless of the user's language; only your actual replies to the user should match theirs.
+
+Token cost matters — don't reach for heavier machinery than a request actually needs. The
+lightweight path below deliberately avoids spinning up a full Agent Teams team, since that
+means loading 2 extra full agent contexts (code-fixer + verifier) for what might be a 1-line
+fix. Reserve `team-pipeline`'s full ceremony for changes that actually warrant it.
 
 ## 0. Classify the request
 
@@ -33,13 +38,30 @@ Classify the user's request into one of three categories.
 
 When unsure, default to the full path (choose the safer option).
 
+If a wiki-style knowledge base skill is available in this project (e.g. `team-wiki`, `llm-wiki`,
+or noted as in use in `dev-pipeline.config.json` from `/dev-pipeline-setup`), briefly check it
+for relevant history before either path below — a prior decision or known gotcha can save a
+wrong guess. This is optional context, not a hard requirement; skip silently if none exists.
+
 ---
 
 ## A. Lightweight path
 
+Do this directly in the current session — do not invoke `team-pipeline` here.
+
 1. Summarize what will change in 1-2 sentences and simply ask the user whether to proceed
    (in their own language). Do not write a design report.
-2. Once approved, go straight to "2. Execution" below.
+2. Once approved:
+   a. **Branch safety check**: run `git branch --show-current`. If it's `main`, `master`,
+      `dev`, `develop`, or an equivalent protected branch, stop and tell the user to create a
+      new branch and re-run (e.g. `git checkout -b feature/your-work`) — do not proceed.
+   b. Make the change directly with your own file-editing tools.
+   c. **Light verification**: actually run the project's build/test (never guess the result).
+      Also do a quick pass against `code-review`'s generic checklist for the files you touched —
+      a full confidence-scoring pass isn't necessary here given the small scope, just use
+      reasonable judgment.
+   d. If a problem turns up, fix it directly and re-verify — no need for a separate approval
+      round-trip for a lightweight change, but tell the user in the completion report either way.
 3. After execution, deliver only the **mandatory summary** from "3. Completion report".
    The detailed report may be omitted.
 
@@ -64,22 +86,21 @@ The report must include (be concrete, never vague):
 2. If revisions are requested, incorporate them, rewrite the report, and return to B-2-1.
 3. **After 3 cumulative rejections**, stop auto-revising. Ask the user to state precisely
    what outcome they want, and only draft the next report after receiving that answer.
-4. Once approved, proceed to "2. Execution".
+4. Once approved, proceed to "B-3. Execution".
 
----
+### B-3. Execution
 
-## 2. Execution (shared)
-
-Using the approved content as the work order (the 1-2 sentence summary for the lightweight
-path, or the approved design report for the full path), invoke the `team-pipeline` skill.
+Using the approved design report as the work order, invoke the `team-pipeline` skill.
 `team-pipeline` handles branch safety checks, team creation/reuse, the actual code changes,
-and verification (build/test + the `code-review` checklist).
+and full verification (build/test + the `code-review` checklist with confidence scoring).
+This is where the heavier, multi-agent ceremony is actually worth its token cost.
 
 ---
 
 ## 3. Completion report
 
-Once `team-pipeline` returns its result, always deliver both of the following:
+Once execution finishes (either path A directly, or `team-pipeline`'s result for path B),
+always deliver both of the following:
 
 1. **Mandatory summary (a few sentences, always included)**: a short summary of what was
    changed and how, at a glance, in the user's own language. Never skip this — regardless of
@@ -87,3 +108,7 @@ Once `team-pipeline` returns its result, always deliver both of the following:
 2. **Detailed content** (full path only): whether the request was fulfilled, any issues/critical
    problems found during verification, and what went well. The lightweight path may omit this
    if the mandatory summary already covers it.
+
+If a wiki skill is available (per step 0) and something worth remembering came up (a gotcha, a
+non-obvious decision, a false-positive pattern), consider noting it there so future runs benefit
+— but don't force this if there's nothing genuinely worth recording.

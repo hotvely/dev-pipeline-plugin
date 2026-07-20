@@ -71,10 +71,15 @@ git blame -L <start>,<end> <file>
   confidence score in step 4.
 - If the commit message explains intent (e.g. "temporary workaround", "PostgreSQL migration
   fix"), use that context when judging false positives.
+- If a wiki-style knowledge base skill is available in this project (e.g. `team-wiki`,
+  `llm-wiki`), briefly check whether this exact pattern was already flagged before and judged
+  a false positive — skip this if no such skill exists, it's optional context.
 
 ## 4. Confidence scoring (false-positive filter)
 
-Re-score every issue found in step 2 from 0-100:
+If step 2 found 2 or fewer issues total, skip the scoring below and just include them directly
+with your best judgment on severity — the overhead of scoring isn't worth it at that volume.
+Otherwise, re-score every issue found in step 2 from 0-100:
 - **0**: false positive — pre-existing issue not introduced by this change, or code that looks
   buggy but isn't
 - **25**: somewhat confident — may be real but unverified; for style issues, not explicitly

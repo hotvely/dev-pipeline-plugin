@@ -49,7 +49,18 @@ this session (e.g. `mcp__postgres*`, `mcp__mysql*`, `mcp__mssql*`).
 - **Never install or configure an MCP server on the user's behalf here** — only detect what
   exists and inform; the user sets it up themselves if they want it.
 
-## 4. Write the config
+## 4. Check for a wiki-style knowledge base skill
+
+Ask the user whether they use a wiki-style knowledge base skill in this project (e.g.
+`team-wiki`, `llm-wiki`, or similar — check whether one is already available in this session
+too). This is entirely optional and low-cost either way:
+
+- **In use** → record its name in the config. `dev-pipeline`/`code-review` will then briefly
+  consult it for relevant history (past decisions, known false-positive patterns) and may note
+  new findings there — never a hard requirement, always skipped silently if unavailable.
+- **Not in use / no such skill** → leave this field out. Nothing else to do.
+
+## 5. Write the config
 
 Write `.claude/dev-pipeline.config.json` at the project root:
 
@@ -60,14 +71,15 @@ Write `.claude/dev-pipeline.config.json` at the project root:
   "checklist": {
     "mybatis": true,
     "jsp": true
-  }
+  },
+  "wikiSkill": "team-wiki"
 }
 ```
 
 Adjust the fields to match the user's answers. `checklist.generic` is not a field — the
-generic module is always active regardless of this file.
+generic module is always active regardless of this file. Omit `wikiSkill` entirely if not in use.
 
-## 5. Confirm
+## 6. Confirm
 
 Tell the user the config was written and which modules are active. Mention that this file is
 project-local config, not part of the plugin package, and is safe to commit to the repo (it
