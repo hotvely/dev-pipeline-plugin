@@ -30,13 +30,23 @@ Classify the user's request into one of three categories.
    "modify"/"add"/"remove"/"refactor", or Korean equivalents like "수정", "변경", "고쳐", "바꿔",
    "추가해", "삭제해", "리팩토링")
    → Do not enter this pipeline. Investigate and answer directly in the current session, then stop.
-2. **Lightweight change** (3 or fewer files affected, and no core Facade/Service business logic
-   or DB schema change involved)
+2. **Lightweight change** — a uniform, mechanical change: the exact same transformation applied
+   identically at every affected location (e.g. a display-text/label fix, a rename, a consistent
+   formatting change), where the changed value is purely cosmetic/display and is never read,
+   compared, or branched on in logic — AND it doesn't touch core Facade/Service business logic
+   or DB schema. This applies **regardless of file count** — 1 location or 50. File count by
+   itself is not the deciding factor; a change touching many files is still lightweight if every
+   location is genuinely the same case.
    → Proceed with "A. Lightweight path" below.
-3. **Full change** (4+ files, or any core-logic/DB-schema change)
+3. **Full change** — anything that doesn't meet every lightweight criterion above: different
+   logic needed per location, touches core business logic or DB schema, or the changed value is
+   used in a comparison/branch (not just displayed) anywhere.
    → Proceed with "B. Full path" below.
 
-When unsure, default to the full path (choose the safer option).
+When unsure, default to the full path (choose the safer option). A large number of affected
+locations isn't itself a reason to go heavier, but it *is* a reason to verify more carefully —
+see A.2.a below — since "many occurrences" raises the odds that at least one isn't actually the
+same case as the rest.
 
 If a wiki-style knowledge base skill is available in this project (e.g. `team-wiki`, `llm-wiki`,
 or noted as in use in `dev-pipeline.config.json` from `/dev-pipeline-setup`), briefly check it
@@ -55,12 +65,19 @@ Do this directly in the current session — do not invoke `team-pipeline` here.
    a. **Branch safety check**: run `git branch --show-current`. If it's `main`, `master`,
       `dev`, `develop`, or an equivalent protected branch, stop and tell the user to create a
       new branch and re-run (e.g. `git checkout -b feature/your-work`) — do not proceed.
-   b. Make the change directly with your own file-editing tools.
-   c. **Light verification**: actually run the project's build/test (never guess the result).
+   b. **If more than one location is affected, verify each occurrence individually before
+      editing anything** — don't assume a search match means it's the same case. Check the
+      surrounding context of every hit for anything that changes its meaning (e.g. a
+      similar-looking string that's actually a different compound term, or one that's read/
+      compared in logic rather than just displayed). Exclude anything that doesn't genuinely
+      match, and if that changes the scope meaningfully, briefly tell the user what got
+      excluded and why before proceeding.
+   c. Make the change directly with your own file-editing tools.
+   d. **Light verification**: actually run the project's build/test (never guess the result).
       Also do a quick pass against `code-review`'s generic checklist for the files you touched —
       a full confidence-scoring pass isn't necessary here given the small scope, just use
       reasonable judgment.
-   d. If a problem turns up, fix it directly and re-verify — no need for a separate approval
+   e. If a problem turns up, fix it directly and re-verify — no need for a separate approval
       round-trip for a lightweight change, but tell the user in the completion report either way.
 3. After execution, deliver only the **mandatory summary** from "3. Completion report".
    The detailed report may be omitted.
