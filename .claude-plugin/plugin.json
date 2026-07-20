@@ -1,0 +1,9 @@
+{
+  "name": "dev-pipeline",
+  "description": "A dev pipeline: request analysis -> design report approval -> team-based code change -> verification -> final report",
+  "author": {
+    "name": "hotvely"
+  },
+  "version": "0.1.0",
+  "license": "MIT"
+}

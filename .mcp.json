@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "project-db": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-postgres", "${PROJECT_DB_URL}"]
+    }
+  }
+}

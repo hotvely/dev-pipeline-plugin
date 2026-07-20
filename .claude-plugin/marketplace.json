@@ -1,0 +1,19 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "dev-pipeline-marketplace",
+  "description": "Marketplace for the dev-pipeline plugin",
+  "owner": {
+    "name": "hotvely"
+  },
+  "plugins": [
+    {
+      "name": "dev-pipeline",
+      "description": "A dev pipeline: request analysis -> design report approval -> team-based code change -> verification -> final report",
+      "author": {
+        "name": "hotvely"
+      },
+      "category": "development",
+      "source": "./"
+    }
+  ]
+}
