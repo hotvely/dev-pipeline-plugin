@@ -2,11 +2,16 @@
 name: code-review
 description: >
   Reviews changed files for security vulnerabilities, quality issues, and convention
-  violations, using a project-configured checklist. Triggers on "코드 리뷰해줘", "리뷰해줘",
-  "코드 검수해줘", "커밋 전 확인해줘", "변경사항 점검해줘".
+  violations, using a project-configured checklist. Triggers on requests like "review the code",
+  "check before I commit", or the equivalent in any language (e.g. Korean "코드 리뷰해줘",
+  "리뷰해줘", "코드 검수해줘", "커밋 전 확인해줘", "변경사항 점검해줘").
 ---
 
 # code-review
+
+Always respond to the user in whichever language they are writing in — do not assume Korean
+or English. The step numbers/procedure below are internal instructions and stay in English
+regardless of the user's language; only your actual replies/output tables should match theirs.
 
 ## 0. Load project configuration
 
@@ -14,9 +19,9 @@ Look for `.claude/dev-pipeline.config.json` in the project root (written by the
 `/dev-pipeline-setup` command).
 
 - **Found** → use its `checklist` section to decide which modules below are active.
-- **Not found** → tell the user once: "프로젝트 설정이 없습니다. `/dev-pipeline-setup`을 먼저
-  실행하면 이 프로젝트에 맞는 체크리스트를 고를 수 있습니다." Then fall back to these defaults
-  and continue: `java: true, mybatis: true, jsp: true` (most internal projects use this stack).
+- **Not found** → tell the user once (in their language): "No project config found. Run
+  `/dev-pipeline-setup` first to pick the checklist that fits this project." Then fall back to
+  these defaults and continue: `java: true, mybatis: true, jsp: true`.
 - Project-specific rules beyond the generic checklist (e.g. a team's own naming/alias
   conventions) are NOT hardcoded here — read them from the project's own `CLAUDE.md` if present,
   and apply them in addition to the modules below.
@@ -87,17 +92,19 @@ Drop anything scoring below 80. Treat these as false positives:
 
 ## 5. Output
 
-List only issues scoring 80+, per file, as a markdown table:
+List only issues scoring 80+, per file, as a markdown table (translate the header/labels to
+the user's language, keeping this structure):
 
-| 파일 | 라인 | 심각도 | 분류 | 내용 |
-|------|------|--------|------|------|
+| File | Line | Severity | Category | Description |
+|------|------|----------|----------|--------------|
 
 Severity levels:
-- **높음**: security vulnerability, data-loss risk
-- **중간**: likely bug, performance issue
-- **낮음**: convention violation, suggested improvement
+- **High**: security vulnerability, data-loss risk
+- **Medium**: likely bug, performance issue
+- **Low**: convention violation, suggested improvement
 
-If there are no issues, output "리뷰 완료 — 이슈 없음".
+If there are no issues, say so plainly (e.g. "Review complete — no issues found"), in the
+user's language.
 
 ## Notes
 - Never modify code directly — this skill only reviews.

@@ -5,6 +5,9 @@ disable-model-invocation: false
 
 # /dev-pipeline-setup
 
+Always respond to the user in whichever language they are writing in — do not assume Korean
+or English.
+
 Run this once per project before using `dev-pipeline`/`code-review` for the first time
 (or whenever the project's stack changes).
 
@@ -17,8 +20,8 @@ Look for `.claude/dev-pipeline.config.json` in the project root.
 ## 2. Ask the user about this project
 
 Use the `AskUserQuestion` tool (or plain questions if unavailable) to confirm:
-1. **Stack**: does this project use Java + JSP + MyBatis? (default assumption for most
-   internal projects — let the user override)
+1. **Stack**: does this project use Java + JSP + MyBatis? (a common default to suggest, but
+   let the user override if their project uses something else)
 2. **DB engine**: PostgreSQL / MySQL / MSSQL / Oracle / other — for `code-review`'s
    MyBatis-module engine-portability checks and `db-inspect`'s connection priority
 3. **Checklist modules to enable**: generic (always on), `mybatis`, `jsp` — let the user turn

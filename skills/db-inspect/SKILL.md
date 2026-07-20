@@ -9,6 +9,10 @@ description: >
 
 # db-inspect
 
+Always respond to the user in whichever language they are writing in — do not assume Korean
+or English. The step numbers/procedure below are internal instructions and stay in English
+regardless of the user's language; only your actual messages to the user should match theirs.
+
 ## 0. Locate connection info
 
 Search the project for common config file patterns that might hold DB connection info —
@@ -61,14 +65,14 @@ installation impossible.
 | MSSQL | `mcp__mssql*` exists? | `node -e "require('mssql')"` | `sqlcmd -?` |
 | Oracle | - | `node -e "require('oracledb')"` | `where sqlplus` |
 
-If none of these are available, **do not install anything yourself.** Show this and wait for
-the user's choice:
+If none of these are available, **do not install anything yourself.** Show this (translated to
+the user's language) and wait for their choice:
 ```
-{DB종류} 접속 도구가 없습니다. 아래 중 선택해주세요:
+No {DB engine} connection tool found. Please choose one:
 
-1. MCP 서버 설정 (추천) — settings.local.json에 MCP 서버 추가
-2. CLI 직접 설치 — 아래 명령어를 직접 실행해주세요
-3. 이 DB는 건너뛰기
+1. Set up an MCP server (recommended) — add one to settings.local.json
+2. Install the CLI yourself — here's the command to run
+3. Skip this DB for now
 ```
 
 ## 3. Read-only is mandatory — never run a mutating statement
@@ -130,5 +134,6 @@ If the DB uses `KO16MSWIN949` encoding and you're going through `sqlplus`, set
 ## 5. Output
 
 Report findings plainly to whichever skill/step invoked `db-inspect` (table/column existence,
-types, nullability) — this skill does not produce its own document; that is `doc-02-db-spec`'s
-job when the user explicitly wants a full DB spec document.
+types, nullability) — this skill does not produce its own document. If the user explicitly
+wants a full, formatted DB spec document generated, that's a separate, larger task outside
+this skill's scope — just say so rather than attempting it here.
